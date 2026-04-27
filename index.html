@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTMASTER PRO v1.7.9 | ST-BALANCED</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root { --bg:#020617; --card:#111827; --accent:#22c55e; --text:#94a3b8; --border:#334155; --pro:#f59e0b; --err:#ef4444; }
+body{margin:0;font-family: Arial, sans-serif;background:var(--bg);color:white;padding-bottom:50px;}
+header{text-align:center;padding:25px;background:#0f172a;border-bottom:4px solid var(--pro);}
+header h1 { margin: 0; font-size: 1.5rem; letter-spacing: 1px; }
+header p { margin: 5px 0 0 0; color: var(--pro); font-weight: bold; font-size: 0.8rem; text-transform: uppercase;}
+.container{max-width:1100px;margin:auto;padding:10px;}
+.card{background:var(--card);padding:15px;border-radius:12px;margin-top:15px;border:1px solid var(--border);}
+h3{margin-top:0;color:var(--accent);font-size:1rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:10px;}
+.grid{display:grid;grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));gap:10px;margin-bottom:10px;}
+input,select{width:100%;padding:8px;background:#0f172a;color:white;border:1px solid var(--border);border-radius:4px;box-sizing: border-box;font-size:0.85rem;}
+button{width:100%;padding:15px;margin-top:15px;background:var(--accent);border:none;font-weight:bold;cursor:pointer;border-radius:4px;font-size:1rem;color:#020617;}
+.result{white-space:pre-wrap;margin-top:20px;background:#000;padding:25px;display:none;border-radius:8px;font-family: 'Courier New', monospace;font-size:0.85rem;border:1px solid var(--accent);line-height:1.4;}
+label{font-size:0.7rem;color:var(--text);display:block;margin-bottom:3px;}
+.settings-panel { background: #1e293b; padding: 15px; border-radius: 8px; border-left: 4px solid var(--pro); margin-top: 15px; }
+.ac-group { border: 1px dashed var(--border); padding: 8px; border-radius: 4px; margin-top: 5px; }
+.validation-msg { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--err); color: var(--err); padding: 10px; border-radius: 6px; margin-top: 15px; display: none; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>VOLTMASTER PRO <span class="badge">v1.7.9 ENGINEER</span></h1>
+    <p>Professional Electrical Design & Compliance Suite</p>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h3>1. Project & Branding</h3>
+        <div class="grid">
+            <div><label>Company Name</label><input id="compName" placeholder="Volt Solutions Sdn Bhd" type="text"></div>
+            <div><label>Prepared By</label><input id="prepBy" placeholder="Firdaus" type="text"></div>
+            <div><label>Project Ref</label><input id="projRef" placeholder="PROJ/2026/001" type="text"></div>
+        </div>
+    </div>
+
+    <div class="settings-panel">
+        <h3 style="color:var(--pro); border-color:var(--pro)">Pro Setting: Dynamic Pricing (RM)</h3>
+        <div class="grid">
+            <div><label>Light/Fan Pt</label><input id="rateL" value="85" type="number"></div>
+            <div><label>Exhaust Fan Pt</label><input id="rateEF" value="95" type="number"></div>
+            <div><label>Socket Point</label><input id="rateS" value="160" type="number"></div>
+            <div><label>Aircond Point</label><input id="rateAC" value="250" type="number"></div>
+            <div><label>Water Heater Pt</label><input id="rateWH" value="280" type="number"></div>
+            <div><label>Outdoor Light Pt</label><input id="rateOL" value="120" type="number"></div>
+            <div><label>DB Base Rate</label><input id="rateDB" value="650" type="number"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>2. System Configuration</h3>
+        <div class="grid">
+            <div><label>Supply System</label><select id="phaseType" onchange="validateInput()"><option value="1">1-Phase (230V)</option><option value="3">3-Phase (400V)</option></select></div>
+            <div><label>Diversity (DF)</label><input id="pDF" value="Auto" disabled style="background:#0f172a; color:var(--pro); font-weight:bold;"></div>
+            <div><label>Power Factor</label><input id="pPF" value="0.85" step="0.05" type="number"></div>
+            <div><label>Wiring Style</label><select id="wireStyle"><option value="conduit">High Impact Conduit (ST Std)</option><option value="concealed">Concealed Wiring</option><option value="trunking">Steel Trunking</option></select></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>3. Load Quantities</h3>
+        <div class="grid">
+            <div><label>Lighting</label><input id="qL" value="10" type="number" oninput="validateInput()"></div>
+            <div><label>Ceiling Fan</label><input id="qF" value="5" type="number" oninput="validateInput()"></div>
+            <div><label>Exhaust Fan</label><input id="qEF" value="0" type="number" oninput="validateInput()"></div>
+            <div><label>Socket Pts</label><input id="qS" value="12" type="number" oninput="validateInput()"></div>
+            <div><label>Water Heater</label><input id="qWH" value="1" type="number" oninput="validateInput()"></div>
+            <div><label>Outdoor Light</label><input id="qOL" value="2" type="number" oninput="validateInput()"></div>
+        </div>
+        <div class="grid">
+            <div class="ac-group"><label>AC 1 (HP)</label><input id="hp1" value="1.0" step="0.5" type="number" oninput="validateInput()"><label>Qty</label><input id="qty1" value="1" type="number" oninput="validateInput()"></div>
+            <div class="ac-group"><label>AC 2 (HP)</label><input id="hp2" value="1.5" step="0.5" type="number" oninput="validateInput()"><label>Qty</label><input id="qty2" value="0" type="number" oninput="validateInput()"></div>
+            <div class="ac-group"><label>AC 3 (HP)</label><input id="hp3" value="2.5" step="0.5" type="number" oninput="validateInput()"><label>Qty</label><input id="qty3" value="0" type="number" oninput="validateInput()"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>4. Technical Parameters</h3>
+        <div class="grid">
+            <div><label>Earthing System</label><select id="earthType"><option value="TT">TT (Standard Malaysia)</option><option value="TN-S">TN-S</option><option value="TN-C-S">TN-C-S (PME)</option></select></div>
+            <div><label>Earth Resistance (Ω)</label><input id="earthRes" value="1.0" type="number" step="0.1"></div>
+        </div>
+        <div class="grid">
+            <div><label>Light (W)/unit</label><input id="wL" value="15" type="number" oninput="validateInput()"></div>
+            <div><label>Fan (W)/unit</label><input id="wF" value="75" type="number" oninput="validateInput()"></div>
+            <div><label>Exhaust (W)/unit</label><input id="wEF" value="40" type="number" oninput="validateInput()"></div>
+            <div><label>Outdoor Light (W)/unit</label><input id="wOL" value="30" type="number" oninput="validateInput()"></div>
+            <div><label>Heater (W)/unit</label><input id="wWH" value="3000" type="number" oninput="validateInput()"></div>
+            <div><label>Max. Length (m)</label><input id="cLen" value="30" type="number" oninput="validateInput()"></div>
+        </div>
+        <div class="grid">
+            <div><label>Socket Mode</label><select id="pS">
+                <option value="10">Ring Main (2.5mm² Cable / 32A MCB)</option>
+                <option value="2">Radial (4.0mm² Cable / 20A MCB)</option>
+                <option value="2.5">Radial (2.5mm² Cable / 20A MCB)</option>
+            </select></div>
+        </div>
+
+        <div id="vMsg" class="validation-msg"></div>
+         
+        <button id="genBtn" onclick="calc()">GENERATE PROFESSIONAL COMPLIANCE REPORT</button>
+        <div id="out" class="result"></div>
+
+     <button id="pdfBtn" style="background:#334155;color:white;display:none;margin-top:10px;" onclick="pdf()">EXPORT MULTI-PAGE PDF REPORT</button>
+     <button id="resetBtn" style="background:var(--err);color:white;margin-top:10px;" onclick="resetBorang()">START NEW PROJECT (RESET)</button>
+
+    </div>
+</div>
+
+<script>
+const breakers = [32, 40, 63, 80, 100, 125];
+const mvAM = { "1.5": 29, "2.5": 18, "4.0": 11, "6.0": 7.3, "10.0": 4.4, "16.0": 2.8, "25.0": 1.8, "35.0": 1.35 };
+const resCu = { "1.5": 12.10, "2.5": 7.41, "4.0": 4.61, "6.0": 3.08, "10.0": 1.83, "16.0": 1.15, "25.0": 0.727, "35.0": 0.524 };
+
+function validateInput() {
+    const vMsg = document.getElementById('vMsg');
+    let errors = [];
+    const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+    const phase = document.getElementById('phaseType').value;
+    const len = getVal('cLen');
+
+    let tcl = (getVal('qL')*getVal('wL')) + (getVal('qF')*getVal('wF')) + (getVal('qEF')*getVal('wEF')) + (getVal('qOL')*getVal('wOL')) + (getVal('qS')*250) + (getVal('qWH')*getVal('wWH'));
+    let acW = (getVal('hp1')*getVal('qty1')*746) + (getVal('hp2')*getVal('qty2')*746) + (getVal('hp3')*getVal('qty3')*746);
+    tcl += acW;
+
+    if(phase == "1" && tcl > 12000) errors.push("CRITICAL: Load exceeds TNB 1-Phase limit (12kW TCL). Upgrade to 3-Phase supply required.");
+    if(len > 65) errors.push("WARNING: Cable length > 65m. Potential Voltage Drop violation (>4%).");
+    
+    if(errors.length > 0) { vMsg.style.display = "block"; vMsg.innerHTML = "<b>⚠️ ST COMPLIANCE ALERTS:</b><br>" + errors.map(e => "• " + e).join("<br>"); } 
+    else { vMsg.style.display = "none"; }
+}
+
+function getACSpecs(hp) {
+    if (hp <= 1.5) return { mcb: "16A", cable: "2.5mm²", val: 2.5 };
+    if (hp <= 2.5) return { mcb: "20A", cable: "4.0mm²", val: 4.0 };
+    return { mcb: "32A", cable: "6.0mm²", val: 6.0 };
+}
+
+function getContainmentSizing(cableSize, style, qty = 1) {
+    if (style === "concealed") return "";
+    let baseSize = 20;
+    if (qty > 4) baseSize = 25;
+    if (qty > 8) baseSize = 32;
+    if (cableSize <= 2.5) return style === "conduit" ? `Rec. Conduit: ${baseSize}mm (High Impact)` : `Rec. Trunking: 50x50mm (Steel)`;
+    else if (cableSize <= 6.0) { let medSize = baseSize < 25 ? 25 : 32; return style === "conduit" ? `Rec. Conduit: ${medSize}mm (High Impact)` : `Rec. Trunking: 75x75mm (Steel)`; }
+    return style === "conduit" ? "Rec. Conduit: 32mm" : "Rec. Trunking: 100x100mm";
+}
+
+function calc() {
+    try {
+        const getV = (id) => { const el = document.getElementById(id); return el ? (isNaN(parseFloat(el.value)) ? el.value : parseFloat(el.value)) : 0; };
+        const phase = getV('phaseType'), wStyle = document.getElementById('wireStyle').value, len = getV('cLen'), pf = getV('pPF');
+        const vBase = (phase == "1" ? 230 : 400);
+        
+        const loadL = getV('qL') * getV('wL'), loadF = getV('qF') * getV('wF'), loadEF = getV('qEF') * getV('wEF'),
+              loadOL = getV('qOL') * getV('wOL'), loadS = getV('qS') * 250, loadWH = getV('qWH') * getV('wWH');
+        
+        let acTotalW = 0, acQty = 0, acArray = [];
+        for(let i=1; i<=3; i++){ let h = getV('hp'+i), q = getV('qty'+i); if(q > 0){ let w = h * 746; acTotalW += (w * q); acQty += q; for(let j=0; j<q; j++) acArray.push(w); } }
+
+        const TCL = loadL + loadF + loadEF + loadOL + loadS + loadWH + acTotalW;
+        const mdL = (loadL + loadF + loadEF + loadOL) * 0.66;
+        const socketMode = getV('pS'); 
+        let sPtsPerCct = (socketMode == 10) ? 10 : 2;
+        const sCcts = Math.ceil(getV('qS') / sPtsPerCct);
+        const mdS = sCcts > 0 ? (250 * sPtsPerCct) + ((sCcts - 1) * (250 * sPtsPerCct) * 0.4) : 0;
+        
+        let fixedAppliances = [];
+        if(getV('qWH') > 0) for(let i=0; i<getV('qWH'); i++) fixedAppliances.push(getV('wWH'));
+        fixedAppliances = fixedAppliances.concat(acArray).sort((a,b) => b-a);
+        let mdFixed = 0; fixedAppliances.forEach((watt, index) => { if(index < 2) mdFixed += watt; else mdFixed += (watt * 0.25); });
+
+        const MD = mdL + mdS + mdFixed;
+        const autoDF = (MD / (TCL||1)).toFixed(2);
+        document.getElementById('pDF').value = autoDF;
+
+        const Ib = (phase == "1") ? MD / (230 * pf) : MD / (1.732 * 400 * pf);
+        let mainS = breakers.find(b => b >= Ib) || 63;
+        if (mainS < 40) mainS = 40; 
+
+        const mainCab = (mainS <= 40) ? 10 : (mainS <= 63) ? 16 : (mainS <= 80) ? 25 : 35;
+        const earthCab = (mainCab <= 16) ? mainCab : (mainCab <= 35) ? 16 : 25;
+        const mvMain = mvAM[mainCab.toFixed(1)] || 2.8;
+        const vDropMain = (phase == "1") ? (mvMain * Ib * len) / 1000 : (mvMain * Ib * len * 0.866) / 1000;
+        const vDropPctMain = (vDropMain / vBase) * 100;
+
+        const earthType = document.getElementById('earthType').value;
+        const earthRes = getV('earthRes');
+        const r1Val = resCu[mainCab.toFixed(1)] || 1.15, r2Val = resCu[earthCab.toFixed(1)] || 1.15; 
+        const r1r2 = ((r1Val + r2Val) * len * 1.2) / 1000; 
+
+        let ze = (earthType === "TT") ? earthRes : (earthType === "TN-S" ? 0.8 : 0.35);
+        let zs = ze + r1r2, zsLimit = (earthType === "TT") ? 500 : 230 / (mainS * 10);
+        const zsStatus = zs <= zsLimit ? "PASSED" : "FAILED";
+        const pefc = (230 / zs) / 1000, psc = (230 / (0.35 + (r1Val*2*len*1.2/1000))) / 1000; 
+        const maxFault = Math.max(pefc, psc), pscStatus = maxFault <= (mainS <= 63 ? 6 : 10) ? "ADEQUATE" : "INADEQUATE";
+
+        let stWarnings = [];
+        if(zsStatus === "FAILED") stWarnings.push(`CRITICAL: Loop Impedance (Zs) is ${zs.toFixed(2)}Ω.`);
+        if(vDropPctMain > 4) stWarnings.push("CRITICAL: Voltage Drop exceeds 4%.");
+
+        let totalMCB = 0, circuitLines = "";
+        const getVdLine = (watt, cableVal, len) => { const iLine = watt / (230 * pf); const mvLine = mvAM[cableVal.toFixed(1)] || 29; const vdVal = (mvLine * iLine * len) / 1000; return { v: vdVal.toFixed(2), pct: ((vdVal / 230) * 100).toFixed(2) }; };
+
+        const genR = (qty, label, rating, ptsPerCct, mcb, cable, cableVal, rcd = "100mA") => {
+            if (qty <= 0) return "";
+            const circuits = Math.ceil(qty / ptsPerCct); totalMCB += circuits;
+            const vdObj = getVdLine(rating * (qty/circuits), cableVal, len);
+            let cont = getContainmentSizing(cableVal, wStyle, qty);
+            return `${label}\n   - Rating: ${rating}W/unit | Qty: ${qty}\n   - MCB: ${mcb} | Cable: ${cable} | RCD: ${rcd} | Circuits: ${circuits}\n   - Est. VD: ${vdObj.v}V (${vdObj.pct}%)\n${cont?`     ${cont}\n`:''}\n`;
+        };
+
+        circuitLines += genR(getV('qL'), "A. LIGHTING", getV('wL'), 10, "6A", "1.5mm²", 1.5);
+        circuitLines += genR(getV('qF'), "B. CEILING FANS", getV('wF'), 10, "10A", "1.5mm²", 1.5);
+        circuitLines += genR(getV('qEF'), "C. EXHAUST FANS", getV('wEF'), 10, "6A", "1.5mm²", 1.5);
+        circuitLines += genR(getV('qOL'), "D. OUTDOOR LIGHTS", getV('wOL'), 10, "6A", "1.5mm²", 1.5, "30mA");
+        
+        if(getV('qS') > 0) {
+            let sMCB = socketMode == 10 ? "32A (Ring)" : "20A (Radial)", sCable = socketMode == 2 ? "4.0mm²" : "2.5mm²", sCableVal = socketMode == 2 ? 4.0 : 2.5, sPts = socketMode == 10 ? 10 : 2;
+            const sCircuits = Math.ceil(getV('qS') / sPts); totalMCB += sCircuits; const sVd = getVdLine(250 * sPts, sCableVal, len);
+            circuitLines += `E. SOCKET OUTLETS\n   - Rating: 250W/pt | Qty: ${getV('qS')}\n   - MCB: ${sMCB} | Cable: ${sCable} | RCD: 30mA | Circuits: ${sCircuits}\n   - Est. VD: ${sVd.v}V (${sVd.pct}%)\n${getContainmentSizing(sCableVal, wStyle, getV('qS'))?`     ${getContainmentSizing(sCableVal, wStyle, getV('qS'))}\n`:''}\n`;
+        }
+        if(acQty > 0) { circuitLines += `F. AIR-CONDITIONING\n`; for(let i=1; i<=3; i++) { let h = getV('hp'+i), q = getV('qty'+i); if(q > 0) { totalMCB += q; let s = getACSpecs(h); const acVd = getVdLine(h*746, s.val, len); circuitLines += `   - ${h}HP Unit | Qty: ${q} | MCB: ${s.mcb} | Cable: ${s.cable} | VD: ${acVd.v}V (${acVd.pct}%)\n`; } } circuitLines += `\n`; }
+        if(getV('qWH') > 0) { let whQ = getV('qWH'); totalMCB += whQ; const whVd = getVdLine(getV('wWH'), 4.0, len); circuitLines += `G. WATER HEATER\n   - Rating: ${getV('wWH')}W/unit | Qty: ${whQ}\n   - MCB: 20A | Cable: 4.0mm² | RCD: 10mA | Circuits: ${whQ}\n   - Est. VD: ${whVd.v}V (${whVd.pct}%)\n${getContainmentSizing(4.0, wStyle, whQ)?`     ${getContainmentSizing(4.0, wStyle, whQ)}\n`:''}\n`; }
+
+        // --- NEW DB LOGIC v1.7.9 ---
+        let dbWays = 14; 
+        if (totalMCB > 10) dbWays = 18;
+        if (totalMCB > 14) dbWays = 24;
+        if (totalMCB > 20) dbWays = 36;
+        if (totalMCB > 30) dbWays = 42;
+
+        let dbLabel = phase == "1" ? `${dbWays}-Way SPN DB` : `${Math.ceil(totalMCB/3)*3 <= 12 ? 4 : 8}-Way TPN DB`;
+        let usedWays = totalMCB;
+        let spareWays = dbWays - totalMCB;
+        let sparePct = Math.round((spareWays / dbWays) * 100);
+
+        let costPoints = ( (getV('qL')+getV('qF')) * getV('rateL') ) + ( getV('qEF') * getV('rateEF') ) + ( getV('qOL') * getV('rateOL') ) + ( getV('qS') * getV('rateS') ) + ( acQty * getV('rateAC') ) + ( getV('qWH') * getV('rateWH') ) + getV('rateDB');
+
+        const report = `============================================================
+              ${(getV('compName') || "VOLTMASTER PRO").toUpperCase()}
+              ST COMPLIANCE TECHNICAL REPORT (V1.7.9)
+============================================================
+REF NO    : ${getV('projRef') || "PROJ-" + new Date().getTime()}
+PREPARED BY: ${getV('prepBy') || "SYSTEM"}
+SYSTEM    : ${phase}-PHASE | PF: ${pf} | WIRING: ${wStyle.toUpperCase()}
+------------------------------------------------------------
+[1. INDIVIDUAL CIRCUIT DETAILS]
+------------------------------------------------------------
+${circuitLines}
+[2. DB & PROTECTION]
+------------------------------------------------------------
+Main Switch    : ${mainS}A (${phase == "1" ? "DP" : "TPN"}) (10kA)
+Incoming Cable : ${mainCab}mm² (Cu/PVC/PVC)
+Earth Cable    : ${earthCab}mm² (Cu/PVC)
+Main RCD       : ${mainS}A / 100mA Sensitivity
+RCD (Outdoor)  : 30mA | RCD (Heater): 10mA (Mandatory)
+Recommended DB : ${dbLabel}
+Total MCB Ways : ${dbWays}-Way (${usedWays} Used + ${spareWays} Spare)
+Spare Capacity : ${sparePct}% (ST/MS 1979 Requirement: Min. 25%)
+
+[3. DESIGN SUMMARY]
+------------------------------------------------------------
+Total Connected Load (TCL) : ${(TCL/1000).toFixed(2)} kW
+Maximum Demand (MD)        : ${(MD/1000).toFixed(2)} kW
+Auto Diversity Factor      : ${autoDF}
+Main Voltage Drop          : ${vDropMain.toFixed(2)}V (${vDropPctMain.toFixed(2)}%)
+Status                     : ${vDropPctMain <= 4 ? 'PASSED' : 'FAILED'}
+
+[4. EARTHING & FAULT ANALYSIS]
+------------------------------------------------------------
+Earthing System            : ${earthType}
+Estimated Loop Zs          : ${zs.toFixed(2)} Ohm
+Fault Level                : ${psc.toFixed(2)} kA (${pscStatus})
+
+[ST COMPLIANCE WARNINGS]
+------------------------------------------------------------
+${stWarnings.length ? stWarnings.map(w => "• " + w).join("\n") : "No critical issues detected."}
+
+[5. ESTIMATED COMMERCIAL VALUATION]
+------------------------------------------------------------
+ESTIMATED TOTAL: RM ${costPoints.toLocaleString()}
+
+COMMERCIAL DISCLAIMER:
+- This valuation is an estimation based on standard point rates.
+- Excludes civil works (wall hacking, plastering, or painting).
+- Final pricing is subject to actual site conditions and cable 
+  run measurements during site visit.
+- Quotation valid based on current material market prices.
+------------------------------------------------------------
+[6. CONSULTANT DISCLAIMER]
+------------------------------------------------------------
+This report is generated based on MS 1979 / BS 7671 standards. 
+Calculations are for technical proposal purposes only. Final 
+installation design must be endorsed by a Competent Person 
+registered with the Energy Commission (ST).
+------------------------------------------------------------`;
+
+        document.getElementById('out').style.display = "block";
+        document.getElementById('out').innerText = report;
+        document.getElementById('pdfBtn').style.display = "block";
+    } catch (e) { alert("Error: " + e.message); }
+}
+
+async function pdf() { const { jsPDF } = window.jspdf; let doc = new jsPDF('p', 'mm', 'a4'); const lines = doc.splitTextToSize(document.getElementById('out').innerText, 180); let y = 20; doc.setFont("courier", "bold"); doc.setFontSize(10); doc.text("ELECTRICAL COMPLIANCE REPORT - v1.7.9", 15, 12); doc.setFont("courier", "normal"); doc.setFontSize(9); lines.forEach((line) => { if (y > 275) { doc.addPage(); y = 20; } doc.text(line, 15, y); y += 5; }); doc.save("VoltMaster_v1.7.9_Report.pdf"); }
+function resetBorang() { if (confirm("Reset all data?")) window.location.reload(); }
+</script>
+</body>
+</html>
